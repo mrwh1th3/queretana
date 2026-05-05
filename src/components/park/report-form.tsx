@@ -3,12 +3,14 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import {
   Camera,
+  Check,
   CheckCircle2,
+  Copy,
   Hammer,
   ImagePlus,
   LocateFixed,
   MapPin,
-  Send,
+  Phone,
   Shield,
   Trash2,
   Wrench,
@@ -16,6 +18,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { park } from "@/content/park";
 
 type Category = "rota" | "mantenimiento" | "limpieza" | "seguridad";
 
@@ -26,6 +29,8 @@ const categories: { id: Category; label: string; Icon: LucideIcon }[] = [
   { id: "seguridad", label: "Seguridad", Icon: Shield },
 ];
 
+const adminContact = park.contacts[0];
+
 export function ReportForm() {
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const galleryInputRef = useRef<HTMLInputElement>(null);
@@ -34,6 +39,7 @@ export function ReportForm() {
   const [category, setCategory] = useState<Category | null>(null);
   const [description, setDescription] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   const onFile = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -53,25 +59,66 @@ export function ReportForm() {
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!description.trim()) return;
     setSubmitted(true);
+  };
+
+  const categoryLabel =
+    categories.find((c) => c.id === category)?.label ?? "Reporte general";
+  const reportText = `Reporte · ${categoryLabel}\n\n${description.trim()}\n\nUbicación: Parque La Queretana`;
+
+  const onCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(reportText);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
   };
 
   if (submitted) {
     return (
-      <div className="glass-panel rounded-lg p-8 text-center shadow-[0_30px_60px_-15px_rgba(45,90,39,0.12)]">
-        <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-secondary-container text-on-secondary-container">
-          <CheckCircle2 className="h-7 w-7" />
-        </span>
-        <h2 className="mt-4 text-2xl font-semibold text-on-surface">
-          Reporte recibido
-        </h2>
-        <p className="mt-2 text-sm text-on-surface-variant">
-          Gracias por ayudarnos a cuidar el parque. El equipo de mantenimiento
-          revisará tu reporte.
-        </p>
-        <p className="label-caps mx-auto mt-4 inline-block rounded-full border border-outline-variant/40 bg-surface-container-low px-3 py-1 text-on-surface-variant">
-          TODO · conectar con backend
-        </p>
+      <div className="glass-panel rounded-lg p-8 shadow-[0_30px_60px_-15px_rgba(45,90,39,0.12)]">
+        <div className="text-center">
+          <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-secondary-container text-on-secondary-container">
+            <CheckCircle2 className="h-7 w-7" />
+          </span>
+          <h2 className="mt-4 text-2xl font-semibold text-on-surface">
+            Reporte listo
+          </h2>
+          <p className="mt-2 text-sm text-on-surface-variant">
+            Llama al parque y comparte estos datos. Si tomaste foto,
+            descríbela durante la llamada.
+          </p>
+        </div>
+
+        <pre className="mt-6 whitespace-pre-line rounded-lg border border-outline-variant bg-surface-container-lowest p-4 text-left font-sans text-sm text-on-surface">
+          {reportText}
+        </pre>
+
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <a
+            href={`tel:${adminContact.tel}`}
+            className="flex flex-1 items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-md shadow-primary/20 transition-all hover:bg-primary/90 active:scale-[0.99]"
+          >
+            <Phone className="h-4 w-4" />
+            Llamar · {adminContact.phone}
+          </a>
+          <button
+            type="button"
+            onClick={onCopy}
+            className="flex flex-1 items-center justify-center gap-2 rounded-full border border-outline-variant bg-surface-container-lowest px-5 py-3 text-sm font-semibold text-primary transition-colors hover:bg-surface-container-low"
+          >
+            {copied ? (
+              <Check className="h-4 w-4" />
+            ) : (
+              <Copy className="h-4 w-4" />
+            )}
+            {copied ? "Copiado" : "Copiar texto"}
+          </button>
+        </div>
+
         <button
           type="button"
           onClick={() => {
@@ -80,9 +127,9 @@ export function ReportForm() {
             setDescription("");
             setSubmitted(false);
           }}
-          className="mt-6 inline-flex items-center gap-2 rounded-full border border-outline-variant bg-surface-container-lowest px-5 py-2.5 text-sm font-semibold text-primary hover:bg-surface-container-low"
+          className="mt-6 block w-full text-center text-sm font-semibold text-on-surface-variant underline-offset-4 hover:text-primary hover:underline"
         >
-          Enviar otro reporte
+          Empezar otro reporte
         </button>
       </div>
     );
@@ -261,10 +308,11 @@ export function ReportForm() {
 
       <button
         type="submit"
-        className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary-container py-4 text-lg font-medium text-on-primary-container shadow-[0_10px_20px_-5px_rgba(45,90,39,0.25)] transition-all hover:bg-primary hover:text-primary-foreground active:scale-[0.99]"
+        disabled={!description.trim()}
+        className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary-container py-4 text-lg font-medium text-on-primary-container shadow-[0_10px_20px_-5px_rgba(45,90,39,0.25)] transition-all hover:bg-primary hover:text-primary-foreground active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-primary-container disabled:hover:text-on-primary-container"
       >
-        <Send className="h-5 w-5" />
-        Enviar reporte
+        <Phone className="h-5 w-5" />
+        Continuar
       </button>
     </form>
   );

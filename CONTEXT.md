@@ -24,7 +24,7 @@ Senderos para caminata y bici, ciclovía, área de picnic, área de hamacas, lab
 ## Reglas que NO son código
 
 - **Sin DB, sin auth, sin backend en v1.** Todo el contenido es estático/SSG, vive en `src/content/`.
-- **Sin formularios de contacto en v1** (no hay backend que reciba submissions).
+- **Sin formularios de contacto en v1** (no hay backend que reciba submissions). El formulario de `/reportar` no envía datos a ningún servidor: genera un texto estructurado que el usuario puede copiar o usar para llamar directamente al parque (Administración 442 238 7700). Los reportes ciudadanos salen por canal telefónico oficial.
 - **Tono editorial:** español MX, cercano, familiar, sin formalismos. Evitar lenguaje burocrático municipal.
 - **Sin tracking invasivo.** Si se añade analytics, sólo Vercel Analytics o similar privacy-first.
 - **Sin promesas de eventos/horarios específicos** que no estén confirmados oficialmente — marcar `<!-- TODO: confirmar con cliente -->` cuando falte info.
@@ -35,3 +35,7 @@ Senderos para caminata y bici, ciclovía, área de picnic, área de hamacas, lab
 - No es la web oficial del Municipio de Querétaro (esa existe en `municipiodequeretaro.gob.mx`).
 - No es un dashboard administrativo.
 - No es una app de reservas.
+
+## Contenido pendiente (v1)
+
+- **Galería fotográfica:** la ruta `/galeria` existe pero muestra landing "Próximamente" hasta contar con el set fotográfico oficial del parque.

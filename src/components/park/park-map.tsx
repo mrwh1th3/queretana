@@ -175,6 +175,7 @@ export function ParkMap() {
   }, [userPos]);
   const [placingMode, setPlacingMode] = useState(false);
   const [routeOnly, setRouteOnly] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const dragRef = useRef<{
     id: number;
     startX: number;
@@ -322,6 +323,7 @@ export function ParkMap() {
       baseTy: ty,
       moved: false,
     };
+    setDragging(true);
   };
 
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
@@ -349,6 +351,7 @@ export function ParkMap() {
         setSelected(null);
       }
       dragRef.current = null;
+      setDragging(false);
     }
   };
 
@@ -412,7 +415,7 @@ export function ParkMap() {
       style={{
         cursor: placingMode
           ? "crosshair"
-          : dragRef.current
+          : dragging
             ? "grabbing"
             : "grab",
         backgroundColor: "#f3f7ee",

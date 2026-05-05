@@ -32,7 +32,8 @@ src/
     atracciones/    # /atracciones
     como-llegar/    # /como-llegar
     actividades/    # /actividades
-    galeria/        # /galeria
+    galeria/        # /galeria — Próximamente
+    reportar/       # /reportar — compositor de reporte ciudadano (sin backend)
   components/
     ui/             # shadcn components
   lib/              # utils (cn, helpers)
@@ -49,4 +50,20 @@ public/             # imágenes, mapas, og
 
 ## Deploy
 
-Pendiente. Sugerido: `npm i -g vercel` y luego `vercel` en la raíz del proyecto.
+Sugerido: `npm i -g vercel` y luego `vercel` en la raíz del proyecto.
+
+### Variable de entorno requerida en Vercel
+
+```
+NEXT_PUBLIC_SITE_URL=https://<dominio-definitivo>
+```
+
+Sin esta variable, `metadataBase` cae a `VERCEL_PROJECT_PRODUCTION_URL` (auto en Vercel) o a `http://localhost:3000` en local. Setearla cuando el cliente confirme su dominio.
+
+### Archivos SEO generados automáticamente
+
+| URL | Origen |
+|---|---|
+| `/sitemap.xml` | `src/app/sitemap.ts` |
+| `/robots.txt` | `src/app/robots.ts` |
+| `/opengraph-image` | `src/app/opengraph-image.tsx` |

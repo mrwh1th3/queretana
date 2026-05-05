@@ -95,7 +95,7 @@ shadcn sigue siendo la base de componentes, pero el tema corre sobre estos token
 - **BottomNav** (`src/components/site/bottom-nav.tsx`): client component, floating pill mobile, oculto en `md+`.
 - **Filter pills:** fila horizontal con `no-scrollbar`, estado activo en `primary-fixed`.
 - **Mapas glass:** `/como-llegar` simula mapa con SVG paths + glass status bar + detail card + pins glass.
-- **HoursIndicator:** "Abierto ahora" / "Cerrado" — calculado client-side con `Intl.DateTimeFormat` y horario hardcodeado.
+- **ParkStatus:** badge "PARQUE ABIERTO" / "PARQUE CERRADO" en `/como-llegar` — calculado server-side con `getParkStatus(now)` (`Intl.DateTimeFormat`, `timeZone: "America/Mexico_City"`) contra `park.hours.opens/closes`. Devuelve `{ open, label, detail }`. Refresco vía ISR 60s.
 
 ## No-go
 
