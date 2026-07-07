@@ -3,99 +3,75 @@
 ## Principios
 
 1. **Naturaleza primero.** El parque es el protagonista — la UI es el marco, no el cuadro.
-2. **Mobile-first.** Diseñamos primero para 360px. Desktop es enriquecimiento.
-3. **Alta densidad fotográfica.** Las fotos del parque ocupan espacio generoso; el texto es soporte.
-4. **WCAG AA mínimo.** Contraste 4.5:1 para texto normal, 3:1 para UI/text grande. Foco visible en todo elemento interactivo.
+2. **Fidelidad al diseño.** El prototipo "Landing La Queretana v2" es la spec canónica: copy, colores, jerarquía y animaciones se respetan 1:1.
+3. **Editorial cálido.** Serif expresiva (Lora) para display, sans humanista (Karla) para todo lo demás, sobre cremas cálidas.
+4. **WCAG AA mínimo.** Contraste 4.5:1 para texto normal, 3:1 para UI/texto grande. Foco visible en todo elemento interactivo.
 5. **Performance es estética.** Si un efecto degrada LCP, no va.
 
-## Paleta (Material 3 verde, light only)
+## Paleta
 
-Sistema clonado del proyecto Stitch "La Queretana Digital Guide". Sin dark mode en v1. Tokens definidos en `src/app/globals.css`.
-
-### Surfaces y texto
+Horneada desde los defaults del prototipo. Variables CSS definidas en `src/app/globals.css` (`:root`).
 
 | Token | Valor | Uso |
 |---|---|---|
-| `--background` | `#f9f9f9` | fondo página |
-| `--foreground` | `#1a1c1c` | texto principal |
-| `--surface-container-lowest` | `#ffffff` | cards elevadas |
-| `--surface-container-low` | `#f3f3f3` | superficie sutil |
-| `--surface-container` | `#eeeeee` | superficie media |
-| `--surface-container-high` | `#e8e8e8` | superficie alta |
-| `--on-surface-variant` | `#42493e` | texto secundario |
-| `--outline` | `#72796e` | divisores fuertes |
-| `--outline-variant` | `#c2c9bb` | divisores sutiles |
+| `--lqa` | `#2f6b3f` | verde principal: CTAs, énfasis, tarjeta imperdible 01 |
+| `--lqad` | `#245232` | verde oscuro: hover de CTAs (inset fill), gradiente llegar |
+| `--lqw` | `#c2643f` | terracota: eyebrows, separadores, pin, tarjeta imperdible 02 |
+| `--lqab` | `rgba(47,107,63,.35)` | bordes/underline suaves del verde |
+| `--lqash` | `rgba(47,107,63,.32)` | sombra del CTA principal |
+| `--lqasf` | `rgba(47,107,63,.12)` | fill suave en hovers circulares (+ del FAQ, ↗ de cards) |
 
-### Color
+### Superficies y tinta
 
-| Token | Valor | Uso |
-|---|---|---|
-| `--primary` | `#154212` | CTAs, links, énfasis |
-| `--primary-container` | `#2d5a27` | superficies primary |
-| `--on-primary-container` | `#9dd090` | texto sobre primary-container |
-| `--primary-fixed` | `#bcf0ae` | chips, badges claros |
-| `--primary-fixed-dim` | `#a1d494` | hover sobre fixed |
-| `--secondary` | `#016e21` | acentos secundarios |
-| `--secondary-container` | `#99f899` | superficies secondary |
-| `--on-secondary-container` | `#0f7427` | texto sobre secondary-container |
-| `--destructive` | `#ba1a1a` | errores, acciones destructivas |
-
-### Radius
-
-`--radius` por defecto `1rem`. Variantes: `lg 2rem`, `xl 3rem`, `full` pill.
-
-### Espaciado (tokens custom)
-
-Unit base 8px. Expuestos como utilities Tailwind:
-
-| Token | Valor | Utility |
-|---|---|---|
-| `--element-gap` | 12px | `gap-element-gap` |
-| `--gutter` | 16px | `gap-gutter` |
-| `--container-padding` | 20px | `p-container-padding` |
-| `--margin-page` | 24px | `p-margin-page` |
-
-shadcn sigue siendo la base de componentes, pero el tema corre sobre estos tokens propios — no sobre el preset Nova original.
+| Valor | Uso |
+|---|---|
+| `#f4f1e8 → #f1efe3 → #eaeedd` | fondo de página (gradiente vertical crema) |
+| `#faf8f0` / `rgba(255,255,255,.7–.95)` | cards y paneles claros |
+| `#22301f` | tinta principal, fondos oscuros (preloader, imperdible 03, footer) |
+| `#3a4536`, `#5a6152`, `#6b7263`, `#8a917d` | grises verdosos de texto secundario |
+| `rgba(244,241,232,…)` | texto y bordes sobre fondos oscuros |
 
 ## Tipografía
 
-- **Inter** única vía `next/font/google` (display, body y headings). Sin Geist, sin Space Grotesk.
-- Escala canónica:
+Self-hosted en `public/fonts/` (woff2 variables, subsets latin + latin-ext). Sin requests externos.
 
-| Estilo | Tamaño/line-height | Tracking | Weight |
-|---|---|---|---|
-| `display-lg` | 40 / 48 | -0.02 | 600 |
-| `headline-md` | 28 / 36 | -0.01 | 600 |
-| `title-lg` | 20 / 28 | — | 500 |
-| `body` | 16 / 24 | — | 400 |
-| `label-caps` | 12 / 16 | 0.05 | 600 uppercase |
+- **Lora** (500–700, normal e itálica) — display: h1/h2, nombres de tarjetas, cifras de stats, wordmark.
+- **Karla** (400–800) — body, navegación, botones, labels.
 
-## Espaciado y layout
+| Estilo | Spec |
+|---|---|
+| Hero h1 | Lora 700, `clamp(44px,7vw,84px)`, lh 1.02, tracking −0.02em, énfasis en itálica verde |
+| Section h2 | Lora 700, `clamp(32px,4.5vw,52px)`, lh 1.05, tracking −0.015em |
+| Eyebrow | Karla 800, 12px, tracking 0.2em, uppercase, terracota `--lqw` |
+| Body | Karla 400–500, 14–18px, lh 1.5–1.6 |
+| Botones | Karla 800, 13–15.5px |
 
-- Página usa `p-margin-page` (24px) en mobile.
-- Bento grid 8/4 + 4/8 como patrón dominante en home y galería.
-- `<main>` reserva `pb-32` para no taparse con la bottom nav floating.
+## Layout
+
+- Contenedor `max-width: 1080px` con padding lateral 24px.
+- Header flotante fijo translúcido (blur + saturate) con anchors.
+- Secciones ancladas con `scroll-margin-top: 90px`; `html { scroll-behavior: smooth }`.
+- Grids responsivos con `repeat(auto-fill|auto-fit, minmax(300–320px, 1fr))` — sin media queries.
+- Imperdibles: tarjetas `position: sticky` apiladas (top 104/130/156px).
+- Radios generosos: 26–34px en tarjetas y paneles, 999px en pills.
+
+## Animación
+
+Keyframes en `globals.css`, prefijo `lq`:
+
+- `lqkb` — Ken Burns (scale 1→1.13 + translate) en fotos y escenas ilustradas, 14–18s alternate.
+- `lqmq` — marquee infinito (translateX −50%), 26s linear.
+- `lqpulse` — punto "Abierto hoy", 2s.
+- `lqspin` — spinner del preloader, 1s.
+- Reveals: atributo `data-rv` (`up`/`left`/`scale`/`blur`), stagger 55 ms, easing `cubic-bezier(.22,.61,.36,1)` (ritmo "agil").
+- Hovers: fill inset por `box-shadow` en botones, `translateY(-8px)` en cards, rotación 45° en círculos + / ↗. Clases `lq-hv-*` en `globals.css`.
 
 ## Componentes
 
-- **Base:** shadcn/ui (Radix primitives). Nunca reescribir lo que ya da shadcn — extenderlo con `cn()`.
-- **Iconos:** `lucide-react` (los Material Symbols del mockup Stitch se sustituyeron para respetar la regla "no `<link>` a Google Fonts").
-- **Imágenes:** siempre `next/image` con `sizes` correcto. Lazy por defecto, `priority` sólo en hero.
-- **Animaciones:** sutiles. `transition-colors`, `transition-transform`. Evitar Framer Motion salvo necesidad real.
-
-## Utilities propias
-
-- `glass-panel` — superficie translúcida con blur (status bars, detail cards sobre mapa).
-- `label-caps` — preset tipográfico para etiquetas en mayúsculas.
-- `no-scrollbar` — oculta scrollbars en filas de filter pills.
-
-## Patrones específicos del parque
-
-- **AttractionCard:** tarjeta-imagen con gradient por categoría + chip pill `primary-fixed` con título.
-- **BottomNav** (`src/components/site/bottom-nav.tsx`): client component, floating pill mobile, oculto en `md+`.
-- **Filter pills:** fila horizontal con `no-scrollbar`, estado activo en `primary-fixed`.
-- **Mapas glass:** `/como-llegar` simula mapa con SVG paths + glass status bar + detail card + pins glass.
-- **ParkStatus:** badge "PARQUE ABIERTO" / "PARQUE CERRADO" en `/como-llegar` — calculado server-side con `getParkStatus(now)` (`Intl.DateTimeFormat`, `timeZone: "America/Mexico_City"`) contra `park.hours.opens/closes`. Devuelve `{ open, label, detail }`. Refresco vía ISR 60s.
+- **Sin librerías de UI.** CSS plano + estilos inline JSX fieles al diseño. Sin Tailwind, sin shadcn, sin lucide.
+- **Escenas ilustradas:** cada foto se monta sobre una escena CSS (cielo en gradiente + colinas + sol terracota) generada con los helpers `SC`/`HILL`/`SUN` de `src/content/landing.ts` — sirve de placeholder pintado mientras carga la imagen.
+- **Imágenes:** siempre `next/image` con `width`/`height` reales. Lazy por defecto, `priority` sólo en hero.
+- **Glass:** paneles translúcidos `rgba(244,241,232,.72–.92)` + `backdrop-filter: blur` en header, popups y tags.
 
 ## No-go
 
@@ -104,3 +80,4 @@ shadcn sigue siendo la base de componentes, pero el tema corre sobre estos token
 - ❌ Modal/popup en mobile que tape >70% pantalla sin escape claro.
 - ❌ Cookies banners salvo que sean legalmente requeridas.
 - ❌ Emojis decorativos en headings (sí en chips/labels si aporta).
+- ❌ Fuentes o assets desde CDNs externos — todo self-hosted.

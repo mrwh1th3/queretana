@@ -1,18 +1,16 @@
 # Queretana
 
-Web app informativa del **Parque La Queretana** — parque intraurbano de 95.5 ha en la delegación Félix Osores, Querétaro.
+Landing informativa del **Parque La Queretana** — parque intraurbano de 95 ha en Jurica Poniente, Querétaro. One-page: hero, qué hacer, imperdibles, preguntas frecuentes y cómo llegar, con anchors (`#hacer`, `#imperdibles`, `#faq`, `#llegar`).
 
 ## Stack
 
 - **Next.js 16** (App Router, Server Components, SSG)
 - **TypeScript** estricto
-- **Tailwind CSS v4** + **shadcn/ui** (Radix) con tokens Material 3 verde (light only)
-- **Inter** vía `next/font/google` como tipografía única
-- **Vercel** para deploy
+- **CSS plano + estilos inline** fieles al diseño "Landing La Queretana v2" (sin Tailwind, sin shadcn, sin librerías de UI)
+- **Karla** (body) y **Lora** (display) como woff2 variables self-hosted en `public/fonts/` — cero requests externos
+- **Vercel** para deploy (proyecto `queretana`)
 
-Patrones de UI dominantes: bento grid 8/4 + 4/8, filter pills, glass panels en mapas, bottom nav floating pill en mobile.
-
-Frontend-only en v1: sin DB, sin auth, sin backend. Datos del parque viven en `src/content/`.
+Frontend-only en v1: sin DB, sin auth, sin backend. Datos de la landing viven en `src/content/landing.ts`.
 
 ## Comandos
 
@@ -27,18 +25,28 @@ npm run lint     # ESLint
 
 ```
 src/
-  app/              # rutas (App Router)
-    page.tsx        # /
-    atracciones/    # /atracciones
-    como-llegar/    # /como-llegar
-    actividades/    # /actividades
-    galeria/        # /galeria — Próximamente
-    reportar/       # /reportar — compositor de reporte ciudadano (sin backend)
+  app/
+    layout.tsx        # metadata es_MX, og-image, globals.css
+    page.tsx          # / — única ruta (one-page)
+    globals.css       # @font-face, keyframes, clases hover, paleta
+    sitemap.ts        # /sitemap.xml (solo /)
+    robots.ts         # /robots.txt
   components/
-    ui/             # shadcn components
-  lib/              # utils (cn, helpers)
-  content/          # datos estáticos del parque (TODO)
-public/             # imágenes, mapas, og
+    site-header.tsx   # header flotante translúcido
+    hero.tsx          # hero con escena ilustrada + foto Ken Burns
+    marquee.tsx       # cinta de actividades
+    activities.tsx    # grid "Qué hacer" (#hacer)
+    stats.tsx         # métricas count-up
+    imperdibles.tsx   # sticky stack (#imperdibles)
+    faq.tsx           # acordeón (client) (#faq)
+    como-llegar.tsx   # panel verde con mapa (#llegar)
+    site-footer.tsx   # footer big type
+    overlays.tsx      # client: preloader, popups, reveals, count-up
+  content/
+    landing.ts        # actividades, FAQs, stats, marquee, imágenes (tipado)
+public/
+  assets/             # jpg del parque (hero, actividades, mapa/og)
+  fonts/              # Karla y Lora variables (woff2)
 ```
 
 ## Documentación del proyecto
@@ -50,7 +58,7 @@ public/             # imágenes, mapas, og
 
 ## Deploy
 
-Sugerido: `npm i -g vercel` y luego `vercel` en la raíz del proyecto.
+Vercel, proyecto `queretana`. Sugerido: `npm i -g vercel` y luego `vercel` en la raíz.
 
 ### Variable de entorno requerida en Vercel
 
@@ -66,4 +74,5 @@ Sin esta variable, `metadataBase` cae a `VERCEL_PROJECT_PRODUCTION_URL` (auto en
 |---|---|
 | `/sitemap.xml` | `src/app/sitemap.ts` |
 | `/robots.txt` | `src/app/robots.ts` |
-| `/opengraph-image` | `src/app/opengraph-image.tsx` |
+
+og:image estática: `/assets/aerea.jpg` (vista aérea "Perspectiva Virtual"), declarada en `layout.tsx`.

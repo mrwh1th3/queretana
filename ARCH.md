@@ -9,84 +9,73 @@ Vercel Edge / CDN
   ↓
 Next.js (App Router, RSC, SSG)
   ↓ import
-src/content/*.{ts,json,mdx}    ← datos estáticos del parque
+src/content/landing.ts    ← datos estáticos de la landing (tipados)
 ```
 
 Todo se prerenderiza en build. Sin runtime DB, sin APIs externas en v1. El usuario sólo consume HTML/JS/CSS estático servido por Vercel CDN.
 
 ## Rendering
 
-- **Server Components por defecto.** `'use client'` sólo cuando hay interacción real (menú móvil, carrusel, mapa interactivo, búsqueda/filtro). Ejemplos actuales: `home-explorer.tsx` (query + filter), `report-form.tsx` (clipboard + tel).
-- **SSG mayoritario.** Cada página usa datos sincrónicos de `src/content/`. Excepción: `/como-llegar` usa `revalidate = 60` (ISR) para que el estado abierto/cerrado se actualice cada minuto sin rebuild completo.
-- **Cache Components / PPR:** opcional en v1; añadir cuando haya partes dinámicas.
-- **Imágenes:** siempre `next/image`. Las del parque deben tener `width`/`height` reales y `alt` descriptivo.
-- **Fuentes:** `next/font/google` con **Inter** única (display + body + headings). No CSS imports externos.
+- **Server Components por defecto.** `'use client'` sólo cuando hay interacción real. Actuales: `overlays.tsx` (preloader, popups, reveals por scroll, count-up) y `faq.tsx` (acordeón).
+- **SSG.** La única ruta `/` usa datos sincrónicos de `src/content/landing.ts` y se prerenderiza estática.
+- **Imágenes:** siempre `next/image` con `width`/`height` reales y `alt` descriptivo. `priority` sólo en el hero.
+- **Fuentes:** woff2 variables self-hosted en `public/fonts/` con `@font-face` en `globals.css` (Karla 400–800, Lora 500–700 normal e itálica, subsets latin + latin-ext). **Cero requests externos** — nada de `fonts.googleapis.com` ni CDNs.
+- **Estilos:** el diseño canónico ("Landing La Queretana v2") es inline styles + CSS plano. Se traslada 1:1 como objetos `style` de JSX; los estados hover/focus y keyframes viven como clases `lq-*` en `globals.css`. Sin Tailwind, sin CSS modules, sin styled-components.
 
 ## Estructura de carpetas
 
 ```
 src/
   app/
-    layout.tsx           # root layout, fuentes, metadata global
-    page.tsx             # / — hero + resumen + CTA principales
-    atracciones/
-      page.tsx           # /atracciones — listado/grid
-      [slug]/page.tsx    # /atracciones/<slug> — detalle (TODO si hace falta)
-    como-llegar/
-      page.tsx           # /como-llegar — mapa + transporte + estacionamiento
-    actividades/
-      page.tsx           # /actividades — qué hacer (eventos, horarios, recomendaciones)
-    galeria/
-      page.tsx           # /galeria — Próximamente (sin fotos aún)
-    reportar/
-      page.tsx           # /reportar — compositor de reporte ciudadano (sin backend)
-    not-found.tsx        # 404
-    sitemap.ts           # /sitemap.xml generado — 6 rutas con prioridades
+    layout.tsx           # root layout: metadata global (es_MX), og-image estática
+    page.tsx             # / — one-page: hero → marquee → hacer → stats → imperdibles → faq → llegar → footer
+    globals.css          # @font-face, paleta (--lqa/--lqad/--lqw…), keyframes lq*, clases hover
+    sitemap.ts           # /sitemap.xml — solo /
     robots.ts            # /robots.txt allow-all + referencia a sitemap
-    opengraph-image.tsx  # OG 1200×630 con ImageResponse (next/og)
   components/
-    ui/                  # shadcn (button, card, etc.)
-    site/                # header, footer, nav (custom de la web)
-                         #   bottom-nav.tsx — floating pill mobile (client)
-    park/                # componentes específicos: AttractionCard, ParkMap, HomeExplorer, ReportForm, etc.
-                         #   home-explorer.tsx — client component: búsqueda diacrítico-insensible + filter pills por categoría
-  lib/
-    utils.ts             # cn() de shadcn
-    content.ts           # helpers para leer src/content (TODO)
+    site-header.tsx      # header flotante translúcido con anchors
+    hero.tsx             # h1 + CTAs + escena ilustrada con foto Ken Burns
+    marquee.tsx          # cinta infinita de actividades (CSS animation)
+    activities.tsx       # #hacer — grid de 6 tarjetas (escena ilustrada + foto + tag)
+    stats.tsx            # métricas con count-up (data-count, animado por overlays)
+    imperdibles.tsx      # #imperdibles — 3 tarjetas sticky apiladas
+    faq.tsx              # #faq — acordeón (client, estado open único)
+    como-llegar.tsx      # #llegar — panel gradiente con transportes + mapa con pin
+    site-footer.tsx      # footer big type
+    overlays.tsx         # client: preloader, popup "Planea tu visita" (2.1s),
+                         # popup avisos (50% scroll), reveals data-rv, count-up data-count
   content/
-    attractions.ts       # array tipado de atracciones (TODO)
-    activities.ts        # array tipado de actividades (TODO)
-    park.ts              # metadata del parque: dirección, coords, horarios (TODO)
+    landing.ts           # ACTIVITIES, FAQS, STATS, MARQUEE_ITEMS, imágenes tipadas
 public/
-  images/park/           # fotos del parque
-  og/                    # imágenes Open Graph
-  favicon.ico
+  assets/                # jpg: futgolf, disc-golf, lagos, ciclovia, senderos, canina,
+                         # picnic (hero), aerea (mapa + og:image)
+  fonts/                 # karla-latin(-ext), lora-latin(-ext), lora-italic-latin(-ext) .woff2
 ```
 
 ## Rutas
 
 | Ruta | Propósito | Tipo |
 |---|---|---|
-| `/` | Landing — hero + `<HomeExplorer>` (búsqueda + filtro por categoría) + CTA | SSG |
-| `/atracciones` | Listado de las 15+ atracciones | SSG |
-| `/como-llegar` | Mapa, transporte público, accesos, estacionamiento. Estado abierto/cerrado calculado con `getParkStatus(now)` (`Intl.DateTimeFormat` + `park.hours`). FAB "Abrir en Google Maps" (inferior-derecho) → `google.com/maps/dir/` con coords del parque. `export const revalidate = 60` (ISR 1 min). | ISR 60s |
-| `/actividades` | Qué hacer: caminar, andar en bici, picnic, etc. | SSG |
-| `/galeria` | Fotos del parque — **Próximamente** (landing placeholder hasta tener set fotográfico oficial) | SSG |
-| `/reportar` | Compositor de reporte ciudadano → llamada tel. o copia de texto; sin backend | SSG |
+| `/` | Landing one-page. Secciones ancladas: `#top` (hero), `#hacer`, `#imperdibles`, `#faq`, `#llegar` | SSG |
+
+La navegación interna es por anchors con `scroll-behavior: smooth`; no hay más páginas en v1.
+
+## Comportamientos client-side (portados del prototipo)
+
+- **Preloader:** overlay oscuro 350 ms al cargar (ritmo "agil" horneado).
+- **Reveals:** elementos `[data-rv]` (up/left/scale/blur) aparecen al entrar al viewport con stagger de 55 ms y easing `cubic-bezier(.22,.61,.36,1)`.
+- **Count-up:** elementos `[data-count]` animan de 0 a su valor (1.7 s, ease-out cúbico) al ser visibles.
+- **Popup 1 "Planea tu visita":** a los 2.1 s, cerrable; no reaparece si se cerró.
+- **Popup 2 "¿Te avisamos?":** al pasar 50% de scroll, una sola vez.
+- **Acordeón FAQ:** un ítem abierto a la vez, transición max-height/opacity.
 
 ## Decisiones clave
 
-- **Sin DB.** Todo lo que cambie poco vive en TS/JSON/MDX dentro del repo. Si en el futuro hay contenido dinámico → añadir Vercel Marketplace storage (Neon/Upstash), no antes.
-- **Sin API routes** salvo que sean estrictamente necesarias (ej. revalidate webhook). Si aparecen, documentarlas aquí.
-- **Mapa:** decidir entre embed de Google Maps (más simple, gratis, marca terceros), Mapbox GL (más control, requiere token) o estático con marker. **TODO** confirmar.
-- **MDX vs TS-only para contenido:** empezar con TS/JSON tipado. Migrar a MDX si los textos crecen. **TODO** revisar.
-- **SEO base:** `sitemap.ts` (6 rutas, prioridades 1.0/0.9/0.8/0.6/0.4, `changeFrequency: "weekly"`), `robots.ts` (allow-all + sitemap ref), `opengraph-image.tsx` (ImageResponse 1200×630, gradiente verde, datos de `park`). `metadataBase` en `layout.tsx` resuelve contra `NEXT_PUBLIC_SITE_URL` → `VERCEL_PROJECT_PRODUCTION_URL` → `http://localhost:3000`. **Cuando el cliente tenga dominio definitivo, debe setear `NEXT_PUBLIC_SITE_URL` en Vercel.**
-
-## Integraciones / herramientas
-
-- **Stitch MCP** (Google) configurado a nivel proyecto en `.mcp.json`. Ya validó el design system (Material 3 verde light) clonado del proyecto "La Queretana Digital Guide" — ver `STYLE_GUIDE.md`.
-- **Vercel** para deploy. CLI sugerido: `npm i -g vercel`.
-- **shadcn/ui** sobre Radix con CSS variables propias (tokens Material 3), `lucide-react` para iconos, `Inter` vía `next/font/google`.
+- **Sin DB.** Todo lo que cambie poco vive en TS tipado dentro del repo (`src/content/landing.ts`). Si en el futuro hay contenido dinámico → añadir Vercel Marketplace storage (Neon/Upstash), no antes.
+- **Sin API routes** salvo que sean estrictamente necesarias. Si aparecen, documentarlas aquí.
+- **Mapa:** imagen estática (`/assets/aerea.jpg`) con pin ilustrado + CTA a `google.com/maps/search`. Sin embeds ni tokens de terceros.
+- **Fidelidad al diseño:** el prototipo "Landing La Queretana v2" es la spec visual. Copy, colores, animaciones y jerarquía se portan verbatim; no se "mejoran".
+- **SEO base:** `sitemap.ts` (solo `/`), `robots.ts` (allow-all + sitemap ref), og:image estática `/assets/aerea.jpg`. `metadataBase` en `layout.tsx` resuelve contra `NEXT_PUBLIC_SITE_URL` → `VERCEL_PROJECT_PRODUCTION_URL` → `http://localhost:3000`. **Cuando el cliente tenga dominio definitivo, debe setear `NEXT_PUBLIC_SITE_URL` en Vercel.**
 
 ## Performance targets
 
